@@ -1,1 +1,105 @@
 
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOTO AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050511;color:white;font-family:Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px}
+.brand{font-size:26px;font-weight:bold}
+.brand span{color:#ff27c8}
+.status{text-align:center;color:#22ed80;font-size:14px}
+.profile{text-align:center;margin-top:22px}
+.avatar{width:145px;height:145px;border-radius:50%;object-fit:cover;object-position:center 25%;border:4px solid #ff35d2;box-shadow:0 0 22px #e51acb;cursor:pointer}
+h2{margin:12px 0 3px}
+.sub{color:#c5c5d5;margin:5px}
+.chatbox{margin:20px 15px 15px;padding:15px;background:#19192e;border:1px solid #393451;border-radius:20px;min-height:100px}
+.message{font-size:16px;line-height:1.6;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 17px}
+.tile{background:#0d0d20;border:1px solid #34304e;border-radius:18px;height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.ico{font-size:22px}
+.tile span:last-child{font-size:13px;font-weight:bold}
+.cyan{color:#13caff}.pink{color:#f52bd2}.purple{color:#b45bff}.green{color:#20e58b}
+.inputbox{display:flex;gap:8px;padding:12px 15px}
+input{flex:1;min-width:0;padding:13px 17px;border-radius:28px;border:1px solid #494267;background:#17172c;color:white;font-size:15px}
+.send{width:46px;height:46px;border-radius:50%;font-size:19px}
+button{border:0;background:#f020bb;color:white}
+.bottom{position:fixed;bottom:0;left:0;right:0;height:65px;background:#080817;border-top:1px solid #29263d;display:flex;justify-content:space-around;align-items:center}
+.nav{text-align:center;color:#9999ac;font-size:11px}
+.nav .ico{font-size:19px;margin-bottom:3px}
+.active{color:#ff27ca}
+#bigPhoto{display:none;position:fixed;inset:0;background:#050510;z-index:20;align-items:center;justify-content:center}
+#bigPhoto img{width:100%;height:100%;object-fit:contain}
+.close{position:absolute;top:20px;right:18px;width:43px;height:43px;border-radius:50%;font-size:27px;background:#222;color:white}
+</style>
+</head>
+<body>
+
+<header>
+ <span>☰</span>
+ <div class="brand">MOTO <span>AI</span></div>
+ <span>♧　⚙</span>
+</header>
+
+<div class="status">🟢 Online</div>
+
+<div class="profile">
+ <img class="avatar" src="girl.png" onclick="openPhoto()" alt="MOTO">
+ <h2>MOTO 💗</h2>
+ <p class="sub">Your Personal AI Assistant</p>
+</div>
+
+<div class="chatbox" id="chat">
+ <div class="message">💗 হ্যালো বন্ধু! 💕<br>আমি MOTO, তোমার AI সহকারী।<br>তোমাকে কীভাবে সাহায্য করতে পারি?</div>
+</div>
+
+<div class="grid">
+ <div class="tile"><span class="ico cyan">▤</span><span>Chat</span></div>
+ <div class="tile"><span class="ico cyan">🎙</span><span>Voice</span></div>
+ <div class="tile"><span class="ico pink">▧</span><span>Photo</span></div>
+ <div class="tile"><span class="ico purple">🎮</span><span>Games</span></div>
+ <div class="tile"><span class="ico pink">♫</span><span>Music</span></div>
+ <div class="tile"><span class="ico green">☎</span><span>Call</span></div>
+</div>
+
+<div class="inputbox">
+ <input id="msg" placeholder="এখানে লিখো...">
+ <button class="send" onclick="sendMsg()">➤</button>
+</div>
+
+<div class="bottom">
+ <div class="nav active"><div class="ico">⌂</div>Home</div>
+ <div class="nav"><div class="ico">▦</div>Apps</div>
+ <div class="nav"><div class="ico">♡</div>Favorite</div>
+ <div class="nav"><div class="ico">♙</div>Profile</div>
+</div>
+
+<div id="bigPhoto">
+ <button class="close" onclick="closePhoto()">×</button>
+ <img src="girl.png" alt="MOTO">
+</div>
+
+<script>
+function openPhoto(){
+ document.getElementById("bigPhoto").style.display="flex";
+}
+function closePhoto(){
+ document.getElementById("bigPhoto").style.display="none";
+}
+function sendMsg(){
+ const input=document.getElementById("msg");
+ const chat=document.getElementById("chat");
+ if(!input.value.trim())return;
+ const div=document.createElement("div");
+ div.className="message";
+ div.textContent="তুমি: "+input.value;
+ chat.appendChild(div);
+ input.value="";
+}
+</script>
+</body>
+</html>
+
