@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RUHUL AI</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080817;color:white;font-family:Arial,sans-serif;padding-bottom:145px}
@@ -37,7 +36,6 @@ button{border:0;cursor:pointer;color:white}
 .close{position:absolute;top:20px;right:18px;width:43px;height:43px;border-radius:50%;font-size:27px;background:#222}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -84,21 +82,18 @@ button{border:0;cursor:pointer;color:white}
 </div>
 
 <script>
-
 const API_URL="http://127.0.0.1:5000/chat";
+let voiceMode=false;
 
 function openPhoto(){
 document.getElementById("bigPhoto").style.display="flex";
 }
-
 function closePhoto(){
 document.getElementById("bigPhoto").style.display="none";
 }
-
 function setStatus(text){
 document.getElementById("status").textContent=text;
 }
-
 function addMessage(text,type){
 const chat=document.getElementById("chat");
 const div=document.createElement("div");
@@ -110,136 +105,98 @@ return div;
 }
 
 async function sendMsg(){
-
 const input=document.getElementById("msg");
 const button=document.getElementById("send");
 const message=input.value.trim();
-
 if(!message)return;
+
+const shouldSpeak=voiceMode;
+voiceMode=false;
 
 addMessage("তুমি: "+message,"user");
 input.value="";
 button.disabled=true;
-
 setStatus("⏳ RUHUL ভাবছে...");
-
 const loading=addMessage("💗 একটু অপেক্ষা করো...","bot");
 
 try{
-
 const response=await fetch(API_URL,{
 method:"POST",
 headers:{"Content-Type":"application/json"},
 body:JSON.stringify({message:message})
 });
-
 const data=await response.json();
-
 loading.remove();
 
-if(!response.ok){
-throw new Error(data.error||"Server Error");
-}
+if(!response.ok)throw new Error(data.error||"Server Error");
 
 const answer=data.reply||data.assistant;
-
-if(!answer){
-throw new Error("AI উত্তর পাওয়া যায়নি");
-}
+if(!answer)throw new Error("AI উত্তর পাওয়া যায়নি");
 
 addMessage("RUHUL 💗: "+answer,"bot");
-
 setStatus("🟢 RUHUL Online");
 
-if(window.Ruhul){
+if(shouldSpeak && window.Ruhul){
 Ruhul.speak(String(answer));
 }
-
 }catch(error){
-
 loading.remove();
-
 addMessage("দুঃখিত! সংযোগে সমস্যা হয়েছে। "+error.message,"bot");
-
 setStatus("🔴 Connection Error");
-
 }
-
 button.disabled=false;
 input.focus();
 }
 
 function startVoice(){
-
 if(window.Ruhul){
+voiceMode=true;
 setStatus("🎤 শুনছি...");
 Ruhul.startVoice();
 }else{
 setStatus("মাইক্রোফোন সুবিধা পাওয়া যাচ্ছে না");
 }
-
 }
 
 function voiceResult(text){
-
 if(!text)return;
-
 document.getElementById("msg").value=text;
-
 addMessage("তুমি বলেছ: "+text,"user");
-
 sendMsg();
-
 }
 
 function callUser(){
-
 let number=prompt("যে নম্বরে কল করবে সেটি লেখো:");
-
-if(number && number.trim()){
-if(window.Ruhul){
+if(number && number.trim() && window.Ruhul){
 Ruhul.call(number.trim());
 }
 }
 
-}
-
 function smsUser(){
-
 let number=prompt("SMS নম্বর লেখো:");
-
 if(!number)return;
-
 let message=prompt("SMS লিখো:");
-
 if(message && window.Ruhul){
 Ruhul.sms(number.trim(),message);
 }
-
 }
 
 function openApp(){
-
 let packageName=prompt("অ্যাপের Package Name লেখো:");
-
 if(packageName && window.Ruhul){
 Ruhul.openApp(packageName.trim());
 }
-
 }
 
 function playMusic(){
-
 if(window.Ruhul){
 Ruhul.music();
 }
-
 }
 
 document.getElementById("msg").addEventListener("keydown",function(e){
 if(e.key==="Enter")sendMsg();
 });
-
 </script>
 </body>
 </html>
