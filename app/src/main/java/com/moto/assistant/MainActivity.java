@@ -2,30 +2,30 @@
 package com.moto.assistant;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.os.Bundle;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.content.Intent;
-import android.net.Uri;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.webkit.JavascriptInterface;
-import android.webkit.WebChromeClient;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.RecognitionListener;
 import android.speech.tts.TextToSpeech;
-import android.content.pm.PackageManager;
-import android.Manifest;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.WebChromeClient;
+import android.webkit.JavascriptInterface;
 import android.widget.Toast;
+
 import java.util.ArrayList;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
 
-    WebView webView;
-    TextToSpeech tts;
-    SpeechRecognizer recognizer;
-    static final int MIC_PERMISSION = 101;
+    private WebView webView;
+    private SpeechRecognizer speechRecognizer;
+    private TextToSpeech tts;
+
+    private static final int MIC_PERMISSION = 101;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,6 +35,8 @@ public class MainActivity extends Activity {
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new WebChromeClient());
+
         webView.addJavascriptInterface(new RuhulBridge(), "Ruhul");
 
         setContentView(webView);
@@ -42,159 +44,147 @@ public class MainActivity extends Activity {
 
         tts = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS) {
-                tts.setLanguage(new Locale("bn", "BD"));
+                int result = tts.setLanguage(new Locale("bn", "BD"));
+
+                if (result == TextToSpeech.LANG_MISSING_DATA ||
+                    result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    tts.setLanguage(new Locale("bn", "IN"));
+                }
+
+                tts.setSpeechRate(0.90f);
+                tts.setPitch(1.15f);
             }
         });
+    }
 
-        recognizer = SpeechRecognizer.createSpeechRecognizer(this);
-        recognizer.setRecognitionListener(new RecognitionListener() {
-            @Override public void onReadyForSpeech(Bundle b) {}
+    private void startListening() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                new String[]{Manifest.permission.RECORD_AUDIO},
+                MIC_PERMISSION
+            );
+            return;
+        }
+
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            Toast.makeText(this, "Voice recognition available নয়",
+                Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        if (speechRecognizer != null) {
+            speechRecognizer.destroy();
+        }
+
+        speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
+
+        speechRecognizer.setRecognitionListener(new RecognitionListener() {
+            @Override public void onReadyForSpeech(Bundle params) {}
+
             @Override public void onBeginningOfSpeech() {}
-            @Override public void onRmsChanged(float r) {}
-            @Override public void onBufferReceived(byte[] b) {}
+
+            @Override public void onRmsChanged(float rmsdB) {}
+
+            @Override public void onBufferReceived(byte[] buffer) {}
+
             @Override public void onEndOfSpeech() {}
 
             @Override
             public void onError(int error) {
-                runJS("voiceResult('')");
+                runOnUiThread(() ->
+                    Toast.makeText(MainActivity.this,
+                        "আবার চেষ্টা করো", Toast.LENGTH_SHORT).show()
+                );
             }
 
             @Override
             public void onResults(Bundle results) {
-                ArrayList<String> words =
+                ArrayList<String> matches =
                     results.getStringArrayList(
-                        SpeechRecognizer.RESULTS_RECOGNITION);
-                if (words != null && !words.isEmpty()) {
-                    runJS("voiceResult(" +
-                        org.json.JSONObject.quote(words.get(0)) + ")");
+                        SpeechRecognizer.RESULTS_RECOGNITION
+                    );
+
+                if (matches != null && !matches.isEmpty()) {
+                    String text = matches.get(0);
+
+                    final String safeText = text
+                        .replace("\\", "\\\\")
+                        .replace("'", "\\'")
+                        .replace("\n", " ");
+
+                    runOnUiThread(() ->
+                        webView.evaluateJavascript(
+                            "voiceResult('" + safeText + "')", null
+                        )
+                    );
                 }
             }
 
-            @Override public void onPartialResults(Bundle b) {}
-            @Override public void onEvent(int a, Bundle b) {}
+            @Override public void onPartialResults(Bundle results) {}
+
+            @Override public void onEvent(int eventType, Bundle params) {}
         });
-    }
 
-    void runJS(String code) {
-        runOnUiThread(() -> webView.evaluateJavascript(code, null));
-    }
-
-    class RuhulBridge {
-
-        @JavascriptInterface
-        public void startVoice() {
-            runOnUiThread(() -> {
-                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
-                        != PackageManager.PERMISSION_GRANTED) {
-                    requestPermissions(
-                        new String[]{Manifest.permission.RECORD_AUDIO},
-                        MIC_PERMISSION);
-                    return;
-                }
-                listen();
-            });
-        }
-
-        @JavascriptInterface
-        public void speak(String text) {
-            runOnUiThread(() -> {
-                if (tts != null)
-                    tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "ruhul");
-            });
-        }
-
-        @JavascriptInterface
-        public void call(String number) {
-            runOnUiThread(() -> new AlertDialog.Builder(MainActivity.this)
-                .setTitle("কল করার অনুমতি")
-                .setMessage(number + " নম্বরে কল করতে চাও?")
-                .setNegativeButton("না", null)
-                .setPositiveButton("হ্যাঁ", (d, w) -> {
-                    Intent i = new Intent(Intent.ACTION_DIAL,
-                        Uri.parse("tel:" + Uri.encode(number)));
-                    startActivity(i);
-                }).show());
-        }
-
-        @JavascriptInterface
-        public void sms(String number, String message) {
-            runOnUiThread(() -> new AlertDialog.Builder(MainActivity.this)
-                .setTitle("SMS পাঠানোর অনুমতি")
-                .setMessage(number + " নম্বরে SMS লিখবে?")
-                .setNegativeButton("না", null)
-                .setPositiveButton("হ্যাঁ", (d, w) -> {
-                    Intent i = new Intent(Intent.ACTION_SENDTO,
-                        Uri.parse("smsto:" + Uri.encode(number)));
-                    i.putExtra("sms_body", message);
-                    startActivity(i);
-                }).show());
-        }
-
-        @JavascriptInterface
-        public void openApp(String packageName) {
-            runOnUiThread(() -> {
-                try {
-                    Intent i = getPackageManager()
-                        .getLaunchIntentForPackage(packageName);
-                    if (i != null) startActivity(i);
-                    else Toast.makeText(MainActivity.this,
-                        "অ্যাপ পাওয়া যায়নি", Toast.LENGTH_SHORT).show();
-                } catch (Exception e) {
-                    Toast.makeText(MainActivity.this,
-                        "অ্যাপ খোলা যায়নি", Toast.LENGTH_SHORT).show();
-                }
-            });
-        }
-
-        @JavascriptInterface
-        public void music() {
-            runOnUiThread(() -> {
-                Intent i = new Intent(Intent.ACTION_MAIN);
-                i.addCategory(Intent.CATEGORY_APP_MUSIC);
-                try {
-                    startActivity(i);
-                } catch (Exception e) {
-                    Toast.makeText(MainActivity.this,
-                        "মিউজিক অ্যাপ পাওয়া যায়নি",
-                        Toast.LENGTH_SHORT).show();
-                }
-            });
-        }
-    }
-
-    void listen() {
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
             RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "bn-BD");
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "bn-BD");
-        recognizer.startListening(intent);
+        intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+
+        speechRecognizer.startListening(intent);
     }
 
-    @Override
-    public void onRequestPermissionsResult(int requestCode,
-        String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == MIC_PERMISSION && grantResults.length > 0
-                && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            listen();
-        } else if (requestCode == MIC_PERMISSION) {
-            Toast.makeText(this, "মাইক্রোফোন অনুমতি প্রয়োজন",
-                Toast.LENGTH_SHORT).show();
+    private class RuhulBridge {
+
+        @JavascriptInterface
+        public void startVoice() {
+            runOnUiThread(() -> startListening());
+        }
+
+        @JavascriptInterface
+        public void speak(String text) {
+            runOnUiThread(() -> {
+                if (tts != null && !text.isEmpty()) {
+                    tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "ruhul");
+                }
+            });
         }
     }
 
     @Override
-    public void onBackPressed() {
-        if (webView != null && webView.canGoBack())
-            webView.goBack();
-        else super.onBackPressed();
+    public void onRequestPermissionsResult(
+        int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
+        if (requestCode == MIC_PERMISSION &&
+            grantResults.length > 0 &&
+            grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            startListening();
+        }
     }
 
     @Override
-    protected void onDestroy() {
-        if (recognizer != null) recognizer.destroy();
-        if (tts != null) tts.shutdown();
+    public void onDestroy() {
+        if (speechRecognizer != null) {
+            speechRecognizer.destroy();
+        }
+
+        if (tts != null) {
+            tts.stop();
+            tts.shutdown();
+        }
+
         super.onDestroy();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
     }
 }
