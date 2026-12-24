@@ -4,55 +4,69 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MOTO AI</title>
+<title>RUHUL AI</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#050511;color:white;font-family:Arial,sans-serif;padding-bottom:80px}
-header{display:flex;align-items:center;justify-content:space-between;padding:18px}
-.brand{font-size:26px;font-weight:bold}
+body{margin:0;background:#080817;color:white;font-family:Arial,sans-serif;padding-bottom:145px}
+header{display:flex;justify-content:space-between;align-items:center;padding:17px}
+.brand{font-size:25px;font-weight:bold}
 .brand span{color:#ff27c8}
-.status{text-align:center;color:#22ed80;font-size:14px}
-.profile{text-align:center;margin-top:15px}
-.avatar{width:125px;height:125px;border-radius:50%;object-fit:cover;object-position:center 25%;border:4px solid #ff35d2;box-shadow:0 0 22px #e51acb;cursor:pointer}
-h2{margin:10px 0 3px}
-.sub{color:#c5c5d5;margin:5px}
-.chatbox{margin:18px 12px;padding:14px;background:#19192e;border:1px solid #393451;border-radius:20px;min-height:120px;max-height:40vh;overflow-y:auto}
-.message{font-size:15px;line-height:1.6;overflow-wrap:anywhere;margin:9px 0;padding:10px 12px;border-radius:14px;background:#292440}
+.status{text-align:center;color:#22ed80;font-size:13px}
+.profile{text-align:center;margin:10px 0}
+.avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;object-position:center 25%;border:4px solid #ff35d2;box-shadow:0 0 22px #e51acb;cursor:pointer}
+h2{margin:8px 0 3px}
+.sub{color:#aaa;margin:5px}
+.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;padding:10px}
+.action{padding:10px 14px;border-radius:20px;background:#292440;color:white;font-size:13px}
+.chatbox{margin:10px 12px;padding:13px;background:#19192e;border:1px solid #393451;border-radius:20px;min-height:130px;max-height:35vh;overflow-y:auto}
+.message{font-size:15px;line-height:1.6;overflow-wrap:anywhere;margin:9px 0;padding:11px;border-radius:14px;background:#292440}
 .user{background:#42305a}
 .bot{background:#202b3b}
-.inputbox{display:flex;gap:8px;padding:12px;position:fixed;bottom:65px;left:0;right:0;background:#080817}
-input{flex:1;min-width:0;padding:13px 16px;border-radius:28px;border:1px solid #494267;background:#17172c;color:white;font-size:15px}
-button{border:0;background:#f020bb;color:white;cursor:pointer}
-.send{width:46px;height:46px;border-radius:50%;font-size:19px;flex-shrink:0}
+.inputbox{display:flex;gap:7px;padding:10px;position:fixed;bottom:65px;left:0;right:0;background:#080817}
+input{flex:1;min-width:0;padding:13px;border-radius:25px;border:1px solid #494267;background:#17172c;color:white;font-size:15px}
+button{border:0;cursor:pointer;color:white}
+.send,.mic{width:45px;height:45px;border-radius:50%;font-size:19px;flex-shrink:0;background:#e920b9}
+.mic{background:#6538bd}
 .bottom{position:fixed;bottom:0;left:0;right:0;height:65px;background:#080817;border-top:1px solid #29263d;display:flex;justify-content:space-around;align-items:center}
 .nav{text-align:center;color:#9999ac;font-size:11px}
-.nav .ico{font-size:19px;margin-bottom:3px}
+.ico{font-size:20px;margin-bottom:3px}
 .active{color:#ff27ca}
 #bigPhoto{display:none;position:fixed;inset:0;background:#050510;z-index:20;align-items:center;justify-content:center}
 #bigPhoto img{width:100%;height:100%;object-fit:contain}
-.close{position:absolute;top:20px;right:18px;width:43px;height:43px;border-radius:50%;font-size:27px;background:#222;color:white}
+.close{position:absolute;top:20px;right:18px;width:43px;height:43px;border-radius:50%;font-size:27px;background:#222}
 </style>
 </head>
+
 <body>
+
 <header>
 <span>☰</span>
-<div class="brand">MOTO <span>AI</span></div>
-<span>⚙</span>
+<div class="brand">RUHUL <span>AI</span></div>
+<span>⚙️</span>
 </header>
 
-<div class="status" id="status">🟢 MOTO Online</div>
+<div class="status" id="status">🟢 RUHUL Online</div>
 
 <div class="profile">
-<img class="avatar" src="girl-1.png" onclick="openPhoto()" alt="MOTO">
-<h2>MOTO 💗</h2>
+<img class="avatar" src="girl-1.png" onclick="openPhoto()" alt="RUHUL">
+<h2>RUHUL 💗</h2>
 <p class="sub">Your Personal AI Assistant</p>
 </div>
 
+<div class="actions">
+<button class="action" onclick="callUser()">📞 কল</button>
+<button class="action" onclick="smsUser()">💬 SMS</button>
+<button class="action" onclick="openApp()">📱 অ্যাপ</button>
+<button class="action" onclick="playMusic()">🎵 গান</button>
+</div>
+
 <div class="chatbox" id="chat">
-<div class="message bot">💗 হ্যালো বন্ধু! আমি MOTO। আমাকে কিছু জিজ্ঞাসা করো।</div>
+<div class="message bot">💗 হ্যালো! আমি Ruhul। বাংলায় কথা বলো অথবা লিখে প্রশ্ন করো।</div>
 </div>
 
 <div class="inputbox">
+<button class="mic" onclick="startVoice()">🎤</button>
 <input id="msg" placeholder="এখানে লিখো..." autocomplete="off">
 <button class="send" id="send" onclick="sendMsg()">➤</button>
 </div>
@@ -66,18 +80,25 @@ button{border:0;background:#f020bb;color:white;cursor:pointer}
 
 <div id="bigPhoto">
 <button class="close" onclick="closePhoto()">×</button>
-<img src="girl-1.png" alt="MOTO">
+<img src="girl-1.png" alt="RUHUL">
 </div>
 
 <script>
-const API_URL = "http://127.0.0.1:5000/chat";
+
+const API_URL="http://127.0.0.1:5000/chat";
 
 function openPhoto(){
 document.getElementById("bigPhoto").style.display="flex";
 }
+
 function closePhoto(){
 document.getElementById("bigPhoto").style.display="none";
 }
+
+function setStatus(text){
+document.getElementById("status").textContent=text;
+}
+
 function addMessage(text,type){
 const chat=document.getElementById("chat");
 const div=document.createElement("div");
@@ -87,20 +108,25 @@ chat.appendChild(div);
 chat.scrollTop=chat.scrollHeight;
 return div;
 }
+
 async function sendMsg(){
+
 const input=document.getElementById("msg");
 const button=document.getElementById("send");
-const status=document.getElementById("status");
 const message=input.value.trim();
+
 if(!message)return;
 
 addMessage("তুমি: "+message,"user");
 input.value="";
 button.disabled=true;
-status.textContent="⏳ MOTO উত্তর তৈরি করছে...";
-const loading=addMessage("💗 একটু অপেক্ষা করো বন্ধু...","bot");
+
+setStatus("⏳ RUHUL ভাবছে...");
+
+const loading=addMessage("💗 একটু অপেক্ষা করো...","bot");
 
 try{
+
 const response=await fetch(API_URL,{
 method:"POST",
 headers:{"Content-Type":"application/json"},
@@ -108,26 +134,112 @@ body:JSON.stringify({message:message})
 });
 
 const data=await response.json();
+
 loading.remove();
 
 if(!response.ok){
-throw new Error(JSON.stringify(data.error||data));
+throw new Error(data.error||"Server Error");
 }
-addMessage("MOTO 💗: "+data.reply,"bot");
-status.textContent="🟢 MOTO Online";
+
+const answer=data.reply||data.assistant;
+
+if(!answer){
+throw new Error("AI উত্তর পাওয়া যায়নি");
+}
+
+addMessage("RUHUL 💗: "+answer,"bot");
+
+setStatus("🟢 RUHUL Online");
+
+if(window.Ruhul){
+Ruhul.speak(String(answer));
+}
 
 }catch(error){
+
 loading.remove();
-addMessage("দুঃখিত বন্ধু! সংযোগে সমস্যা হয়েছে। Error: "+error.message,"bot");
-status.textContent="🔴 Connection Error";
+
+addMessage("দুঃখিত! সংযোগে সমস্যা হয়েছে। "+error.message,"bot");
+
+setStatus("🔴 Connection Error");
+
 }
+
 button.disabled=false;
 input.focus();
+}
+
+function startVoice(){
+
+if(window.Ruhul){
+setStatus("🎤 শুনছি...");
+Ruhul.startVoice();
+}else{
+setStatus("মাইক্রোফোন সুবিধা পাওয়া যাচ্ছে না");
+}
+
+}
+
+function voiceResult(text){
+
+if(!text)return;
+
+document.getElementById("msg").value=text;
+
+addMessage("তুমি বলেছ: "+text,"user");
+
+sendMsg();
+
+}
+
+function callUser(){
+
+let number=prompt("যে নম্বরে কল করবে সেটি লেখো:");
+
+if(number && number.trim()){
+if(window.Ruhul){
+Ruhul.call(number.trim());
+}
+}
+
+}
+
+function smsUser(){
+
+let number=prompt("SMS নম্বর লেখো:");
+
+if(!number)return;
+
+let message=prompt("SMS লিখো:");
+
+if(message && window.Ruhul){
+Ruhul.sms(number.trim(),message);
+}
+
+}
+
+function openApp(){
+
+let packageName=prompt("অ্যাপের Package Name লেখো:");
+
+if(packageName && window.Ruhul){
+Ruhul.openApp(packageName.trim());
+}
+
+}
+
+function playMusic(){
+
+if(window.Ruhul){
+Ruhul.music();
+}
+
 }
 
 document.getElementById("msg").addEventListener("keydown",function(e){
 if(e.key==="Enter")sendMsg();
 });
+
 </script>
 </body>
 </html>
